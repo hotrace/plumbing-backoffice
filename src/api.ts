@@ -59,6 +59,16 @@ export interface Variant {
   isActive: boolean;
   sortOrder: number;
 }
+export interface PriceListVariant {
+  id: number;
+  sku: string;
+  supplierCode: string | null;
+  sizeLabel: string;
+  listPrice: number | null;
+  sellPrice: number | null;
+  isActive: boolean;
+  product: { id: number; nameTh: string; unit: string; status: ProductStatus };
+}
 export interface ProductRow {
   id: number;
   slug: string;
@@ -100,8 +110,33 @@ export interface PriceHistoryRow {
   variant: { sku: string; sizeLabel: string };
   changedBy: { name: string } | null;
 }
+export type PostKind = 'NEWS' | 'PROMOTION';
+export interface Post {
+  id: number;
+  kind: PostKind;
+  title: string;
+  body: string;
+  imageUrl: string | null;
+  isPublished: boolean;
+  startsAt: string | null;
+  endsAt: string | null;
+  createdAt: string;
+}
+export interface Customer {
+  id: number;
+  email: string;
+  name: string;
+  phone: string;
+  company: string | null;
+  address: string | null;
+  isActive: boolean;
+  createdAt: string;
+  _count: { quotes: number };
+}
 export interface Quote {
   id: number;
+  /** Set when a signed-in member sent the request. */
+  customer: { id: number; name: string; email: string } | null;
   customerName: string;
   phone: string;
   email: string | null;

@@ -1,5 +1,6 @@
-import { FormEvent, useEffect, useState } from 'react';
-import { api, PriceList, thaiDate } from '../api';
+import { FormEvent, Fragment, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api, baht, PriceList, PriceListVariant, STATUS_LABEL, thaiDate } from '../api';
 
 export default function PriceLists() {
   const [items, setItems] = useState<PriceList[]>([]);
@@ -8,6 +9,25 @@ export default function PriceLists() {
   const [vatIncluded, setVatIncluded] = useState(false);
   const [sourceFile, setSourceFile] = useState('');
   const [error, setError] = useState('');
+  // The price list whose products are shown, and its SKUs once loaded.
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [variants, setVariants] = useState<PriceListVariant[] | null>(null);
+
+  const toggle = async (id: number) => {
+    if (openId === id) {
+      setOpenId(null);
+      return;
+    }
+    setOpenId(id);
+    setVariants(null);
+    setError('');
+    try {
+      setVariants(await api<PriceListVariant[]>(`/admin/price-lists/${id}/variants`));
+    } catch (err) {
+      setError((err as Error).message);
+      setOpenId(null);
+    }
+  };
 
   const load = () =>
     api<PriceList[]>('/admin/price-lists')
@@ -92,21 +112,83 @@ export default function PriceLists() {
               <th>ภาษี</th>
               <th>ไฟล์ต้นทาง</th>
               <th className="num">จำนวน SKU</th>
+              <th>
+                <span className="sr-only">รายละเอียด</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {items.map((p) => (
-              <tr key={p.id}>
-                <td className="strong">{p.name}</td>
-                <td>{thaiDate(p.effectiveFrom)}</td>
-                <td>{p.vatIncluded ? 'รวม VAT' : 'ไม่รวม VAT'}</td>
-                <td className="muted small">{p.sourceFile ?? '–'}</td>
-                <td className="num">{p._count?.variants ?? 0}</td>
-              </tr>
+              <Fragment key={p.id}>
+                <tr>
+                  <td className="strong">{p.name}</td>
+                  <td>{thaiDate(p.effectiveFrom)}</td>
+                  <td>{p.vatIncluded ? 'รวม VAT' : 'ไม่รวม VAT'}</td>
+                  <td className="muted small">{p.sourceFile ?? '–'}</td>
+                  <td className="num">{p._count?.variants ?? 0}</td>
+                  <td className="num">
+                    <button
+                      type="button"
+                      className="btn small"
+                      aria-expanded={openId === p.id}
+                      onClick={() => toggle(p.id)}
+                    >
+                      {openId === p.id ? 'ซ่อนสินค้า' : 'ดูสินค้า'}
+                    </button>
+                  </td>
+                </tr>
+                {openId === p.id && (
+                  <tr className="detail-row">
+                    <td colSpan={6}>
+                      {variants === null ? (
+                        <div className="muted">กำลังโหลด…</div>
+                      ) : variants.length === 0 ? (
+                        <div className="muted">ยังไม่มีสินค้าที่อ้างอิงใบราคานี้</div>
+                      ) : (
+                        <table className="nested">
+                          <thead>
+                            <tr>
+                              <th>สินค้า</th>
+                              <th>ขนาด / ตัวเลือก</th>
+                              <th>SKU</th>
+                              <th>รหัสผู้ผลิต</th>
+                              <th className="num">ราคาตั้ง (บาท)</th>
+                              <th className="num">ราคาขาย (บาท)</th>
+                              <th>สถานะ</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {variants.map((v, i) => (
+                              <tr key={v.id}>
+                                <td>
+                                  {/* Name once per product, so a long list reads as groups. */}
+                                  {variants[i - 1]?.product.id !== v.product.id && (
+                                    <Link to={`/products/${v.product.id}`} className="link">
+                                      {v.product.nameTh}
+                                    </Link>
+                                  )}
+                                </td>
+                                <td>{v.sizeLabel}</td>
+                                <td className="muted small">{v.sku}</td>
+                                <td className="muted small">{v.supplierCode ?? '–'}</td>
+                                <td className="num">{baht(v.listPrice)}</td>
+                                <td className="num strong">{baht(v.sellPrice)}</td>
+                                <td>
+                                  {v.isActive ? STATUS_LABEL[v.product.status] : 'ปิดขายขนาดนี้'}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
             {items.length === 0 && (
               <tr>
-                <td colSpan={5} className="empty">
+                <td colSpan={6} className="empty">
                   ยังไม่มีใบราคา
                 </td>
               </tr>

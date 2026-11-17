@@ -8,7 +8,7 @@ const KEEP_AS_IS_BYTES = 1024 * 1024;
  * Phone photos are far larger than the storefront needs. Shrinks the long side
  * to 1600px and re-encodes as JPEG; small files are sent untouched.
  */
-async function shrink(file: File): Promise<Blob> {
+export async function shrink(file: File): Promise<Blob> {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
     const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));

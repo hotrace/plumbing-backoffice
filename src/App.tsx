@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, getToken, setToken, setUnauthorizedHandler, User } from './api';
+import Customers from './pages/Customers';
 import Login from './pages/Login';
+import Posts from './pages/Posts';
 import PriceLists from './pages/PriceLists';
 import ProductEdit from './pages/ProductEdit';
 import Products from './pages/Products';
@@ -14,6 +16,8 @@ const MENU = [
   { to: '/price-lists', label: 'ใบราคา' },
   { to: '/categories', label: 'หมวดหมู่' },
   { to: '/quotes', label: 'ใบขอราคาจากลูกค้า' },
+  { to: '/customers', label: 'สมาชิก' },
+  { to: '/posts', label: 'ข่าวสารและโปรโมชั่น' },
 ];
 
 /** Everything behind the login. Mounted only for signed-in staff so the quote check can run. */
@@ -79,6 +83,8 @@ function Shell({ user, logout }: { user: User; logout: () => void }) {
           <Route path="/price-lists" element={<PriceLists />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/quotes" element={<Quotes />} />
+          <Route path="/customers" element={<Customers />} />
+          <Route path="/posts" element={<Posts />} />
           <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
       </main>

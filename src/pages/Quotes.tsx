@@ -137,6 +137,7 @@ export default function Quotes() {
                     {quote.phone}
                   </a>
                   {quote.email ? ` · ${quote.email}` : ''}
+                  {quote.customer ? ` · สมาชิก #${quote.customer.id} ${quote.customer.name}` : ''}
                   {quote.status !== 'NEW' ? ` · อัปเดตล่าสุด ${thaiDateTime(quote.updatedAt)}` : ''}
                 </div>
               </div>
