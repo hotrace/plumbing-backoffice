@@ -16,7 +16,7 @@ interface Item {
 
 const SLUG_PATTERN = '[a-z0-9]+(-[a-z0-9]+)*';
 
-/** List + add/edit/delete for a simple lookup table (brands, categories). */
+/** List + add/edit/delete for a simple lookup table (categories). */
 function Crud({ title, path, columns }: { title: string; path: string; columns: Column[] }) {
   const blank = Object.fromEntries(columns.map((c) => [c.key, '']));
   const [items, setItems] = useState<Item[]>([]);
@@ -143,19 +143,6 @@ function Crud({ title, path, columns }: { title: string; path: string; columns: 
     </>
   );
 }
-
-export const Brands = () => (
-  <Crud
-    title="แบรนด์"
-    path="/admin/brands"
-    columns={[
-      { key: 'name', label: 'ชื่อแบรนด์', required: true, placeholder: 'เช่น PBP' },
-      { key: 'nameTh', label: 'ชื่อไทย', placeholder: 'เช่น พีบีพี' },
-      { key: 'slug', label: 'slug', required: true, placeholder: 'เช่น pbp' },
-      { key: 'manufacturer', label: 'ผู้ผลิต' },
-    ]}
-  />
-);
 
 export const Categories = () => (
   <Crud

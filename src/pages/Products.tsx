@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, baht, Brand, Category, Page, ProductRow, ProductStatus, STATUS_LABEL } from '../api';
+import { api, baht, Category, Page, ProductRow, ProductStatus, STATUS_LABEL } from '../api';
 
 const PAGE_SIZE = 50;
 
@@ -12,16 +12,13 @@ export default function Products() {
   const [q, setQ] = useState('');
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [brandId, setBrandId] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Page<ProductRow> | null>(null);
-  const [brands, setBrands] = useState<Brand[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api<Brand[]>('/admin/brands').then(setBrands).catch(() => {});
     api<Category[]>('/admin/categories').then(setCategories).catch(() => {});
   }, []);
 
@@ -38,7 +35,6 @@ export default function Products() {
     const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
     if (search) params.set('q', search);
     if (categoryId) params.set('categoryId', categoryId);
-    if (brandId) params.set('brandId', brandId);
     if (status) params.set('status', status);
     let stale = false;
     api<Page<ProductRow>>(`/admin/products?${params}`)
@@ -52,7 +48,7 @@ export default function Products() {
     return () => {
       stale = true;
     };
-  }, [search, categoryId, brandId, status, page]);
+  }, [search, categoryId, status, page]);
 
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const price = (r: ProductRow) =>
@@ -95,18 +91,6 @@ export default function Products() {
           ))}
         </select>
         <select
-          aria-label="แบรนด์"
-          value={brandId}
-          onChange={(e) => (setBrandId(e.target.value), setPage(1))}
-        >
-          <option value="">ทุกแบรนด์</option>
-          {brands.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-        <select
           aria-label="สถานะ"
           value={status}
           onChange={(e) => (setStatus(e.target.value), setPage(1))}
@@ -129,7 +113,6 @@ export default function Products() {
           <thead>
             <tr>
               <th>สินค้า</th>
-              <th>แบรนด์</th>
               <th>หมวดหมู่</th>
               <th className="num">จำนวน SKU</th>
               <th className="num">ราคาขาย (บาท)</th>
@@ -146,7 +129,6 @@ export default function Products() {
                   <div className="strong">{r.nameTh}</div>
                   <div className="muted small">{r.nameEn}</div>
                 </td>
-                <td>{r.brand.name}</td>
                 <td>{r.category.nameTh}</td>
                 <td className="num">{r.variantCount}</td>
                 <td className="num strong">{price(r)}</td>
@@ -162,7 +144,7 @@ export default function Products() {
             ))}
             {data && data.items.length === 0 && (
               <tr>
-                <td colSpan={7} className="empty">
+                <td colSpan={6} className="empty">
                   ไม่พบสินค้าตามเงื่อนไขที่เลือก
                 </td>
               </tr>

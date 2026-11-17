@@ -1,11 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { api, Brand, PriceList, thaiDate } from '../api';
+import { api, PriceList, thaiDate } from '../api';
 
 export default function PriceLists() {
   const [items, setItems] = useState<PriceList[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
   const [name, setName] = useState('');
-  const [brandId, setBrandId] = useState('');
   const [effectiveFrom, setEffectiveFrom] = useState('');
   const [vatIncluded, setVatIncluded] = useState(false);
   const [sourceFile, setSourceFile] = useState('');
@@ -18,7 +16,6 @@ export default function PriceLists() {
 
   useEffect(() => {
     load();
-    api<Brand[]>('/admin/brands').then(setBrands).catch(() => {});
   }, []);
 
   const submit = async (e: FormEvent) => {
@@ -27,13 +24,11 @@ export default function PriceLists() {
     try {
       await api('/admin/price-lists', 'POST', {
         name: name.trim(),
-        brandId: brandId ? Number(brandId) : undefined,
         effectiveFrom,
         vatIncluded,
         sourceFile: sourceFile.trim() || undefined,
       });
       setName('');
-      setBrandId('');
       setEffectiveFrom('');
       setVatIncluded(false);
       setSourceFile('');
@@ -60,17 +55,6 @@ export default function PriceLists() {
         <label>
           ชื่อใบราคา
           <input required value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <label>
-          แบรนด์
-          <select value={brandId} onChange={(e) => setBrandId(e.target.value)}>
-            <option value="">ไม่ระบุ</option>
-            {brands.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
         </label>
         <label>
           วันเริ่มใช้
@@ -104,7 +88,6 @@ export default function PriceLists() {
           <thead>
             <tr>
               <th>ใบราคา</th>
-              <th>แบรนด์</th>
               <th>วันเริ่มใช้</th>
               <th>ภาษี</th>
               <th>ไฟล์ต้นทาง</th>
@@ -115,7 +98,6 @@ export default function PriceLists() {
             {items.map((p) => (
               <tr key={p.id}>
                 <td className="strong">{p.name}</td>
-                <td>{p.brand?.name ?? '–'}</td>
                 <td>{thaiDate(p.effectiveFrom)}</td>
                 <td>{p.vatIncluded ? 'รวม VAT' : 'ไม่รวม VAT'}</td>
                 <td className="muted small">{p.sourceFile ?? '–'}</td>
@@ -124,7 +106,7 @@ export default function PriceLists() {
             ))}
             {items.length === 0 && (
               <tr>
-                <td colSpan={6} className="empty">
+                <td colSpan={5} className="empty">
                   ยังไม่มีใบราคา
                 </td>
               </tr>

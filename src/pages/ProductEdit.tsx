@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   api,
   baht,
-  Brand,
   Category,
   Media,
   PriceHistoryRow,
@@ -34,7 +33,6 @@ interface Fields {
   description: string;
   unit: string;
   status: ProductStatus;
-  brandId: string;
   categoryId: string;
 }
 
@@ -45,7 +43,6 @@ const EMPTY: Fields = {
   description: '',
   unit: 'ตัว',
   status: 'DRAFT',
-  brandId: '',
   categoryId: '',
 };
 
@@ -92,7 +89,6 @@ export default function ProductEdit() {
   const [rows, setRows] = useState<Row[]>([]);
   const [media, setMedia] = useState<Media[]>([]);
   const [removed, setRemoved] = useState<number[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [history, setHistory] = useState<PriceHistoryRow[] | null>(null);
   const [percent, setPercent] = useState('');
@@ -111,7 +107,6 @@ export default function ProductEdit() {
       description: p.description ?? '',
       unit: p.unit,
       status: p.status,
-      brandId: String(p.brandId),
       categoryId: String(p.categoryId),
     });
     setSpecs(Object.entries(p.specs ?? {}).map(([k, v]) => [k, String(v)]));
@@ -122,7 +117,6 @@ export default function ProductEdit() {
   }, [productId]);
 
   useEffect(() => {
-    api<Brand[]>('/admin/brands').then(setBrands).catch(() => {});
     api<Category[]>('/admin/categories').then(setCategories).catch(() => {});
   }, []);
 
@@ -194,7 +188,6 @@ export default function ProductEdit() {
       description: fields.description.trim() || undefined,
       unit: fields.unit,
       status: fields.status,
-      brandId: Number(fields.brandId),
       categoryId: Number(fields.categoryId),
       specs: Object.fromEntries(specs.filter(([k]) => k.trim()).map(([k, v]) => [k.trim(), v])),
     };
@@ -323,17 +316,6 @@ export default function ProductEdit() {
               </label>
             </div>
             <div className="grid3">
-              <label>
-                แบรนด์
-                <select required value={fields.brandId} onChange={(e) => set('brandId', e.target.value)}>
-                  <option value="">เลือกแบรนด์</option>
-                  {brands.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
               <label>
                 หมวดหมู่
                 <select

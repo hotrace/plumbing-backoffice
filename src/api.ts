@@ -44,7 +44,6 @@ export interface PriceList {
   vatIncluded: boolean;
   sourceFile: string | null;
   note: string | null;
-  brand?: { name: string } | null;
   _count?: { variants: number };
 }
 export interface Variant {
@@ -67,7 +66,6 @@ export interface ProductRow {
   nameEn: string | null;
   unit: string;
   status: ProductStatus;
-  brand: { id: number; name: string };
   category: { id: number; nameTh: string };
   variantCount: number;
   priceFrom: number | null;
@@ -82,7 +80,6 @@ export interface Product {
   unit: string;
   status: ProductStatus;
   specs: Record<string, unknown>;
-  brandId: number;
   categoryId: number;
   variants: Variant[];
   media: Media[];

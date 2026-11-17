@@ -298,7 +298,7 @@ a:focus-visible {
 .filters {
   padding: 12px;
   display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
+  grid-template-columns: 2fr repeat(2, 1fr);
   gap: 12px;
 }
 

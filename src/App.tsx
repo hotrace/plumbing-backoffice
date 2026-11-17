@@ -6,14 +6,13 @@ import PriceLists from './pages/PriceLists';
 import ProductEdit from './pages/ProductEdit';
 import Products from './pages/Products';
 import Quotes from './pages/Quotes';
-import { Brands, Categories } from './pages/Taxonomy';
+import { Categories } from './pages/Taxonomy';
 import { useQuoteAlerts } from './useQuoteAlerts';
 
 const MENU = [
   { to: '/products', label: 'สินค้า' },
   { to: '/price-lists', label: 'ใบราคา' },
   { to: '/categories', label: 'หมวดหมู่' },
-  { to: '/brands', label: 'แบรนด์' },
   { to: '/quotes', label: 'ใบขอราคาจากลูกค้า' },
 ];
 
@@ -79,7 +78,6 @@ function Shell({ user, logout }: { user: User; logout: () => void }) {
           <Route path="/products/:id" element={<ProductEdit />} />
           <Route path="/price-lists" element={<PriceLists />} />
           <Route path="/categories" element={<Categories />} />
-          <Route path="/brands" element={<Brands />} />
           <Route path="/quotes" element={<Quotes />} />
           <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
