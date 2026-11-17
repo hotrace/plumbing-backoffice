@@ -88,6 +88,18 @@ legend {
   font-size: 15px;
 }
 
+.sidebar a .count {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .sidebar a:hover {
   background: rgba(255, 255, 255, 0.12);
 }
@@ -290,7 +302,8 @@ a:focus-visible {
   gap: 12px;
 }
 
-.inline-form {
+/* `form.` keeps this above `.content > form`, which stacks forms in a column */
+form.inline-form {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: end;
@@ -459,6 +472,129 @@ tr.dirty td {
   gap: 10px;
   max-height: 360px;
   overflow-y: auto;
+}
+
+.image-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+.image-grid li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.image-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f4f6f8;
+}
+
+.image-grid .badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+input[type='file'] {
+  padding: 9px 12px;
+}
+
+.alert.notify {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: #e0b56a;
+  background: #fff4dc;
+  color: #5c3a00;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(18, 53, 91, 0.18);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--field);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+  font-weight: 600;
+}
+
+.quote h2 .badge {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.quote .actions select {
+  width: auto;
+}
+
+.badge.quote-new {
+  background: #fde3d3;
+  color: #8a2d06;
+}
+
+.badge.quote-in_progress,
+.badge.quote-quoted {
+  background: #fff1d6;
+  color: #7a4300;
+}
+
+.badge.quote-ordered {
+  background: #dbe9f8;
+  color: #174a80;
+}
+
+.badge.quote-shipped {
+  background: #ddf1e5;
+  color: #14613a;
+}
+
+.badge.quote-closed,
+.badge.quote-cancelled {
+  background: #e3e7ed;
+  color: #3c4654;
+}
+
+.note-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.note-row label {
+  flex: 1 1 280px;
 }
 
 .pager {

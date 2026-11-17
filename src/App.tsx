@@ -7,6 +7,7 @@ import ProductEdit from './pages/ProductEdit';
 import Products from './pages/Products';
 import Quotes from './pages/Quotes';
 import { Brands, Categories } from './pages/Taxonomy';
+import { useQuoteAlerts } from './useQuoteAlerts';
 
 const MENU = [
   { to: '/products', label: 'สินค้า' },
@@ -15,6 +16,77 @@ const MENU = [
   { to: '/brands', label: 'แบรนด์' },
   { to: '/quotes', label: 'ใบขอราคาจากลูกค้า' },
 ];
+
+/** Everything behind the login. Mounted only for signed-in staff so the quote check can run. */
+function Shell({ user, logout }: { user: User; logout: () => void }) {
+  const navigate = useNavigate();
+  const { newCount, alert, dismiss } = useQuoteAlerts();
+
+  return (
+    <div className="shell">
+      <nav className="sidebar" aria-label="เมนู Backoffice">
+        <div className="brand">
+          ระบบขายท่อน้ำ<span>Backoffice</span>
+        </div>
+        {MENU.map((m) => (
+          <NavLink key={m.to} to={m.to} className={({ isActive }) => (isActive ? 'active' : '')}>
+            {m.label}
+            {m.to === '/quotes' && newCount > 0 && (
+              <span className="count" aria-label={`ใหม่ ${newCount} รายการ`}>
+                {newCount}
+              </span>
+            )}
+          </NavLink>
+        ))}
+        <div className="sidebar-foot">
+          <div>{user.name}</div>
+          <div className="muted-on-dark">{user.email}</div>
+          <button type="button" className="btn ghost-on-dark" onClick={logout}>
+            ออกจากระบบ
+          </button>
+        </div>
+      </nav>
+      <main className="content">
+        {alert && (
+          <div className="alert notify" role="alert">
+            <span>
+              {alert.count > 1
+                ? `มีใบขอราคาใหม่ ${alert.count} รายการ ล่าสุด #${alert.id}`
+                : `มีใบขอราคาใหม่ #${alert.id}`}
+              {alert.customer ? ` จาก ${alert.customer}` : ''}
+            </span>
+            <span className="actions">
+              <button
+                type="button"
+                className="btn small primary"
+                onClick={() => {
+                  dismiss();
+                  navigate('/quotes');
+                }}
+              >
+                เปิดดู
+              </button>
+              <button type="button" className="btn small" onClick={dismiss}>
+                ปิด
+              </button>
+            </span>
+          </div>
+        )}
+        <Routes>
+          <Route path="/" element={<Navigate to="/products" replace />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/new" element={<ProductEdit />} />
+          <Route path="/products/:id" element={<ProductEdit />} />
+          <Route path="/price-lists" element={<PriceLists />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/brands" element={<Brands />} />
+          <Route path="/quotes" element={<Quotes />} />
+          <Route path="*" element={<Navigate to="/products" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
 
 export default function App() {
   const navigate = useNavigate();
@@ -39,38 +111,5 @@ export default function App() {
     navigate('/');
   };
 
-  return (
-    <div className="shell">
-      <nav className="sidebar" aria-label="เมนู Backoffice">
-        <div className="brand">
-          ระบบขายท่อน้ำ<span>Backoffice</span>
-        </div>
-        {MENU.map((m) => (
-          <NavLink key={m.to} to={m.to} className={({ isActive }) => (isActive ? 'active' : '')}>
-            {m.label}
-          </NavLink>
-        ))}
-        <div className="sidebar-foot">
-          <div>{user.name}</div>
-          <div className="muted-on-dark">{user.email}</div>
-          <button type="button" className="btn ghost-on-dark" onClick={logout}>
-            ออกจากระบบ
-          </button>
-        </div>
-      </nav>
-      <main className="content">
-        <Routes>
-          <Route path="/" element={<Navigate to="/products" replace />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/new" element={<ProductEdit />} />
-          <Route path="/products/:id" element={<ProductEdit />} />
-          <Route path="/price-lists" element={<PriceLists />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/brands" element={<Brands />} />
-          <Route path="/quotes" element={<Quotes />} />
-          <Route path="*" element={<Navigate to="/products" replace />} />
-        </Routes>
-      </main>
-    </div>
-  );
+  return <Shell user={user} logout={logout} />;
 }

@@ -5,12 +5,14 @@ import {
   baht,
   Brand,
   Category,
+  Media,
   PriceHistoryRow,
   Product,
   ProductStatus,
   thaiDate,
   Variant,
 } from '../api';
+import ProductImages from './ProductImages';
 
 /** A variant row as edited in the table. Prices stay as text while typing. */
 interface Row {
@@ -88,6 +90,7 @@ export default function ProductEdit() {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [specs, setSpecs] = useState<Array<[string, string]>>([]);
   const [rows, setRows] = useState<Row[]>([]);
+  const [media, setMedia] = useState<Media[]>([]);
   const [removed, setRemoved] = useState<number[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -113,6 +116,7 @@ export default function ProductEdit() {
     });
     setSpecs(Object.entries(p.specs ?? {}).map(([k, v]) => [k, String(v)]));
     setRows(p.variants.map(toRow));
+    setMedia(p.media ?? []);
     setRemoved([]);
     setHistory(null);
   }, [productId]);
@@ -127,6 +131,7 @@ export default function ProductEdit() {
       setFields(EMPTY);
       setSpecs([]);
       setRows([]);
+      setMedia([]);
       return;
     }
     setLoading(true);
@@ -373,6 +378,20 @@ export default function ProductEdit() {
               />
             </label>
           </section>
+
+          {productId ? (
+            <ProductImages
+              productId={productId}
+              media={media}
+              onChange={setMedia}
+              onError={setError}
+            />
+          ) : (
+            <section className="card pad">
+              <h2>รูปสินค้า</h2>
+              <div className="muted">บันทึกสินค้าก่อน แล้วจึงเพิ่มรูปได้</div>
+            </section>
+          )}
 
           <section className="card pad">
             <div className="section-head">

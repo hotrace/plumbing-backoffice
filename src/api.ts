@@ -2,7 +2,17 @@ const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api';
 const TOKEN_KEY = 'plumbing.backoffice.token';
 
 export type ProductStatus = 'DRAFT' | 'PUBLISHED' | 'PRICE_ON_REQUEST';
-export type QuoteStatus = 'NEW' | 'IN_PROGRESS' | 'QUOTED' | 'CLOSED';
+export type QuoteStatus =
+  | 'NEW'
+  | 'IN_PROGRESS'
+  | 'QUOTED'
+  | 'ORDERED'
+  | 'SHIPPED'
+  | 'CLOSED'
+  | 'CANCELLED';
+
+/** Window event fired when quote requests arrive or change, so the menu badge and the list stay in step. */
+export const QUOTES_CHANGED = 'plumbing:quotes-changed';
 
 export interface User {
   id: number;
@@ -75,6 +85,14 @@ export interface Product {
   brandId: number;
   categoryId: number;
   variants: Variant[];
+  media: Media[];
+}
+export interface Media {
+  id: number;
+  kind: 'IMAGE' | 'DOCUMENT';
+  url: string;
+  label: string | null;
+  sortOrder: number;
 }
 export interface PriceHistoryRow {
   id: number;
@@ -92,7 +110,9 @@ export interface Quote {
   email: string | null;
   note: string | null;
   status: QuoteStatus;
+  staffNote: string | null;
   createdAt: string;
+  updatedAt: string;
   items: Array<{
     id: number;
     quantity: number;
@@ -121,17 +141,20 @@ export const setUnauthorizedHandler = (fn: () => void) => {
   onUnauthorized = fn;
 };
 
+/** Sends JSON, or a file upload when `body` is a FormData. */
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const token = getToken();
+  const isForm = body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(BASE + path, {
       method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        // For uploads the browser sets the multipart Content-Type itself.
+        ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบว่า backend เปิดอยู่');
@@ -143,6 +166,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   }
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
+    if (res.status === 413) throw new Error('ไฟล์ใหญ่เกินไป (สูงสุด 5 MB ต่อรูป)');
     const msg = data?.message;
     throw new Error(Array.isArray(msg) ? msg.join(', ') : (msg ?? `เกิดข้อผิดพลาด (${res.status})`));
   }
@@ -154,6 +178,15 @@ export const baht = (n: number | null | undefined) =>
 
 export const thaiDate = (iso: string) =>
   new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export const thaiDateTime = (iso: string) =>
+  new Date(iso).toLocaleString('th-TH', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
 export const STATUS_LABEL: Record<ProductStatus, string> = {
   PUBLISHED: 'เปิดขาย',
