@@ -22,6 +22,9 @@ interface Row {
   sizeLabel: string;
   listPrice: string;
   sellPrice: string;
+  laborPrice: string;
+  unit: string;
+  priceSource: string;
   isActive: boolean;
   dirty: boolean;
 }
@@ -46,7 +49,7 @@ const EMPTY: Fields = {
   categoryId: '',
 };
 
-const UNITS = ['ตัว', 'ชุด', 'ท่อน', 'ม้วน', 'เมตร'];
+const UNITS = ['ตัว', 'ชุด', 'อัน', 'ท่อน', 'ม้วน', 'เมตร', 'จุด', 'หัว', 'ตร.ม.', 'ลบ.ม.', 'ชม.', 'กม.', 'กล่อง'];
 const STATUSES: Array<[ProductStatus, string]> = [
   ['PUBLISHED', 'เปิดขาย แสดงราคา'],
   ['PRICE_ON_REQUEST', 'แสดงสินค้า แต่ให้สอบถามราคา'],
@@ -61,6 +64,9 @@ const toRow = (v: Variant): Row => ({
   sizeLabel: v.sizeLabel,
   listPrice: v.listPrice == null ? '' : String(v.listPrice),
   sellPrice: v.sellPrice == null ? '' : String(v.sellPrice),
+  laborPrice: v.laborPrice == null ? '' : String(v.laborPrice),
+  unit: v.unit ?? '',
+  priceSource: v.priceSource ?? '',
   isActive: v.isActive,
   dirty: false,
 });
@@ -73,6 +79,10 @@ const rowBody = (r: Row, sortOrder: number) => ({
   sizeLabel: r.sizeLabel.trim(),
   listPrice: price(r.listPrice),
   sellPrice: price(r.sellPrice),
+  laborPrice: price(r.laborPrice),
+  // Blank clears the override, so the size follows the product unit again.
+  unit: r.unit.trim() || null,
+  priceSource: r.priceSource.trim() || null,
   isActive: r.isActive,
   sortOrder,
 });
@@ -150,6 +160,9 @@ export default function ProductEdit() {
         sizeLabel: '',
         listPrice: '',
         sellPrice: '',
+        laborPrice: '',
+        unit: '',
+        priceSource: '',
         isActive: true,
         dirty: true,
       },
@@ -170,14 +183,17 @@ export default function ProductEdit() {
       (r) =>
         !r.sku.trim() ||
         !r.sizeLabel.trim() ||
-        [r.listPrice, r.sellPrice].some((t) => t.trim() !== '' && !(Number(t) >= 0)),
+        [r.listPrice, r.sellPrice, r.laborPrice].some((t) => t.trim() !== '' && !(Number(t) >= 0)),
     );
     if (bad) {
       setError('ทุกแถวต้องมี SKU และขนาด และราคาต้องเป็นตัวเลขไม่ติดลบ');
       return;
     }
-    if (fields.status === 'PUBLISHED' && !rows.some((r) => r.isActive && r.sellPrice.trim() !== '')) {
-      setError('จะเปิดขายได้ต้องมีอย่างน้อยหนึ่งขนาดที่มีราคาขาย');
+    if (
+      fields.status === 'PUBLISHED' &&
+      !rows.some((r) => r.isActive && (r.sellPrice.trim() !== '' || r.laborPrice.trim() !== ''))
+    ) {
+      setError('จะเปิดขายได้ต้องมีอย่างน้อยหนึ่งขนาดที่มีราคาขายหรือค่าแรง');
       return;
     }
 
@@ -379,7 +395,9 @@ export default function ProductEdit() {
             <div className="section-head">
               <div>
                 <h2>ตัวเลือกสินค้าและราคา</h2>
-                <div className="muted small">ราคาทุกช่องเป็นราคาไม่รวม VAT</div>
+                <div className="muted small">
+                  ราคาทุกช่องเป็นราคาต่อหน่วย ไม่รวม VAT · ช่องหน่วยเว้นว่างได้ถ้าใช้หน่วยขายของสินค้า
+                </div>
               </div>
               {productId && (
                 <div className="adjust">
@@ -408,6 +426,9 @@ export default function ProductEdit() {
                     <th>รหัสผู้ผลิต</th>
                     <th>ราคาตั้ง (บาท)</th>
                     <th>ราคาขาย (บาท)</th>
+                    <th>ค่าแรง (บาท)</th>
+                    <th>หน่วย</th>
+                    <th>ที่มาของราคา</th>
                     <th>เปิดขาย</th>
                     <th>
                       <span className="sr-only">ลบ</span>
@@ -462,6 +483,35 @@ export default function ProductEdit() {
                       </td>
                       <td>
                         <input
+                          aria-label="ค่าแรง"
+                          className="num"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={r.laborPrice}
+                          onChange={(e) => editRow(r.key, { laborPrice: e.target.value })}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          aria-label="หน่วยของขนาดนี้"
+                          className="unit-cell"
+                          maxLength={30}
+                          placeholder={fields.unit}
+                          value={r.unit}
+                          onChange={(e) => editRow(r.key, { unit: e.target.value })}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          aria-label="ที่มาของราคา"
+                          maxLength={300}
+                          value={r.priceSource}
+                          onChange={(e) => editRow(r.key, { priceSource: e.target.value })}
+                        />
+                      </td>
+                      <td>
+                        <input
                           aria-label="เปิดขาย"
                           type="checkbox"
                           checked={r.isActive}
@@ -477,7 +527,7 @@ export default function ProductEdit() {
                   ))}
                   {rows.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="empty">
+                      <td colSpan={10} className="empty">
                         ยังไม่มีขนาดหรือตัวเลือก กด "เพิ่มขนาด" เพื่อเริ่ม
                       </td>
                     </tr>

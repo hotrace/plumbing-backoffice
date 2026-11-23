@@ -154,6 +154,8 @@ export default function PriceLists() {
                               <th>รหัสผู้ผลิต</th>
                               <th className="num">ราคาตั้ง (บาท)</th>
                               <th className="num">ราคาขาย (บาท)</th>
+                              <th className="num">ค่าแรง (บาท)</th>
+                              <th>หน่วย</th>
                               <th>สถานะ</th>
                             </tr>
                           </thead>
@@ -173,6 +175,8 @@ export default function PriceLists() {
                                 <td className="muted small">{v.supplierCode ?? '–'}</td>
                                 <td className="num">{baht(v.listPrice)}</td>
                                 <td className="num strong">{baht(v.sellPrice)}</td>
+                                <td className="num">{baht(v.laborPrice)}</td>
+                                <td>{v.unit ?? v.product.unit}</td>
                                 <td>
                                   {v.isActive ? STATUS_LABEL[v.product.status] : 'ปิดขายขนาดนี้'}
                                 </td>

@@ -355,6 +355,11 @@ table.variants td:nth-child(2) input {
   min-width: 170px;
 }
 
+table.variants input.unit-cell {
+  min-width: 80px;
+  width: 80px;
+}
+
 tr.dirty td {
   background: #fff8e6;
 }

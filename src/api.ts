@@ -54,6 +54,10 @@ export interface Variant {
   attributes: Record<string, unknown>;
   listPrice: number | null;
   sellPrice: number | null;
+  laborPrice: number | null;
+  /** Set when this size is sold in a different unit from the product. */
+  unit: string | null;
+  priceSource: string | null;
   priceListId: number | null;
   priceList?: PriceList | null;
   isActive: boolean;
@@ -66,6 +70,8 @@ export interface PriceListVariant {
   sizeLabel: string;
   listPrice: number | null;
   sellPrice: number | null;
+  laborPrice: number | null;
+  unit: string | null;
   isActive: boolean;
   product: { id: number; nameTh: string; unit: string; status: ProductStatus };
 }
@@ -152,6 +158,8 @@ export interface Quote {
       sku: string;
       sizeLabel: string;
       sellPrice: number | null;
+      laborPrice: number | null;
+      unit: string | null;
       product: { nameTh: string; unit: string };
     };
   }>;

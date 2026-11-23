@@ -118,9 +118,13 @@ export default function Quotes() {
         const next = NEXT[quote.status];
         const note = notes[quote.id] ?? quote.staffNote ?? '';
         const noteDirty = note.trim() !== (quote.staffNote ?? '');
+        // Material plus labour per unit; null when the item has neither.
         const prices = quote.items.map((i) =>
-          i.variant.sellPrice == null ? null : i.variant.sellPrice * i.quantity,
+          i.variant.sellPrice == null && i.variant.laborPrice == null
+            ? null
+            : ((i.variant.sellPrice ?? 0) + (i.variant.laborPrice ?? 0)) * i.quantity,
         );
+        const anyLabor = quote.items.some((i) => i.variant.laborPrice != null);
         const total = prices.reduce<number>((sum, p) => sum + (p ?? 0), 0);
         const partial = prices.some((p) => p == null);
         return (
@@ -187,6 +191,7 @@ export default function Quotes() {
                     <th>SKU</th>
                     <th className="num">จำนวน</th>
                     <th className="num">ราคาขาย/หน่วย (บาท)</th>
+                    {anyLabor && <th className="num">ค่าแรง/หน่วย (บาท)</th>}
                     <th className="num">รวม (บาท)</th>
                   </tr>
                 </thead>
@@ -197,15 +202,16 @@ export default function Quotes() {
                       <td>{item.variant.sizeLabel}</td>
                       <td className="muted small">{item.variant.sku}</td>
                       <td className="num">
-                        {item.quantity} {item.variant.product.unit}
+                        {item.quantity} {item.variant.unit ?? item.variant.product.unit}
                       </td>
                       <td className="num">{baht(item.variant.sellPrice)}</td>
+                      {anyLabor && <td className="num">{baht(item.variant.laborPrice)}</td>}
                       <td className="num">{baht(prices[i])}</td>
                     </tr>
                   ))}
                   <tr>
-                    <td colSpan={5} className="num strong">
-                      รวมตามราคาขายปัจจุบัน ไม่รวม VAT{partial ? ' (ไม่นับรายการที่ยังไม่มีราคา)' : ''}
+                    <td colSpan={anyLabor ? 6 : 5} className="num strong">
+                      รวมตามราคาปัจจุบัน{anyLabor ? ' (วัสดุและค่าแรง)' : ''} ไม่รวม VAT{partial ? ' (ไม่นับรายการที่ยังไม่มีราคา)' : ''}
                     </td>
                     <td className="num strong">{baht(total)}</td>
                   </tr>
