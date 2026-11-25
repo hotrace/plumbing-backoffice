@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { Pager, useFitRows, usePaged } from '../paging';
 import { api, Customer, thaiDate } from '../api';
 
 interface Form {
@@ -24,6 +25,8 @@ const EMPTY: Form = {
 /** Storefront members: who signed up, plus adding and editing accounts by hand. */
 export default function Customers() {
   const [items, setItems] = useState<Customer[] | null>(null);
+  const fit = useFitRows(68, !!items?.length);
+  const paged = usePaged(items, fit.size);
   const [q, setQ] = useState('');
   const [search, setSearch] = useState('');
   // null = form closed, 'new' = adding, otherwise the member being edited.
@@ -208,7 +211,7 @@ export default function Customers() {
         />
       </div>
 
-      <div className="card table-wrap">
+      <div className="card table-wrap" ref={fit.ref}>
         <table>
           <thead>
             <tr>
@@ -224,7 +227,7 @@ export default function Customers() {
             </tr>
           </thead>
           <tbody>
-            {items?.map((c) => (
+            {paged.rows.map((c) => (
               <tr key={c.id}>
                 <td>
                   <div className="strong">{c.name}</div>
@@ -259,6 +262,7 @@ export default function Customers() {
           </tbody>
         </table>
       </div>
+      <Pager page={paged.page} pages={paged.pages} total={paged.total} size={fit.size} onPage={paged.setPage} />
     </>
   );
 }

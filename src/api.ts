@@ -116,6 +116,14 @@ export interface PriceHistoryRow {
   variant: { sku: string; sizeLabel: string };
   changedBy: { name: string } | null;
 }
+export interface Banner {
+  id: number;
+  imageUrl: string;
+  title: string;
+  linkUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
 export type PostKind = 'NEWS' | 'PROMOTION';
 export interface Post {
   id: number;

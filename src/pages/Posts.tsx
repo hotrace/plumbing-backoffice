@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { Pager, useFitRows, usePaged } from '../paging';
 import { api, Post, PostKind, thaiDate } from '../api';
 import { shrink } from './ProductImages';
 
@@ -38,6 +39,8 @@ const period = (p: Post) =>
 /** News and promotions for the storefront home page. */
 export default function Posts() {
   const [items, setItems] = useState<Post[] | null>(null);
+  const fit = useFitRows(70, !!items?.length);
+  const paged = usePaged(items, fit.size);
   // null = form closed, 'new' = adding, otherwise the post being edited.
   const [editing, setEditing] = useState<Post | 'new' | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
@@ -227,7 +230,7 @@ export default function Posts() {
         </form>
       )}
 
-      <div className="card table-wrap">
+      <div className="card table-wrap" ref={fit.ref}>
         <table>
           <thead>
             <tr>
@@ -244,7 +247,7 @@ export default function Posts() {
             </tr>
           </thead>
           <tbody>
-            {items?.map((p) => {
+            {paged.rows.map((p) => {
               const s = state(p);
               return (
                 <tr key={p.id}>
@@ -281,6 +284,7 @@ export default function Posts() {
           </tbody>
         </table>
       </div>
+      <Pager page={paged.page} pages={paged.pages} total={paged.total} size={fit.size} onPage={paged.setPage} />
     </>
   );
 }

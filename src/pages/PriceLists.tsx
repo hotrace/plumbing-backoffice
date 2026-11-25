@@ -1,9 +1,12 @@
 import { FormEvent, Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Pager, useFitRows, usePaged } from '../paging';
 import { api, baht, PriceList, PriceListVariant, STATUS_LABEL, thaiDate } from '../api';
 
 export default function PriceLists() {
   const [items, setItems] = useState<PriceList[]>([]);
+  const fit = useFitRows(64, items.length > 0);
+  const paged = usePaged(items, fit.size);
   const [name, setName] = useState('');
   const [effectiveFrom, setEffectiveFrom] = useState('');
   const [vatIncluded, setVatIncluded] = useState(false);
@@ -103,7 +106,7 @@ export default function PriceLists() {
           </button>
         </div>
       </form>
-      <div className="card table-wrap">
+      <div className="card table-wrap" ref={fit.ref}>
         <table>
           <thead>
             <tr>
@@ -118,7 +121,7 @@ export default function PriceLists() {
             </tr>
           </thead>
           <tbody>
-            {items.map((p) => (
+            {paged.rows.map((p) => (
               <Fragment key={p.id}>
                 <tr>
                   <td className="strong">{p.name}</td>
@@ -200,6 +203,7 @@ export default function PriceLists() {
           </tbody>
         </table>
       </div>
+      <Pager page={paged.page} pages={paged.pages} total={paged.total} size={fit.size} onPage={paged.setPage} />
     </>
   );
 }

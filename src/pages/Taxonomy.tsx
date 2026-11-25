@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { Pager, useFitRows, usePaged } from '../paging';
 import { api } from '../api';
 
 interface Column {
@@ -20,6 +21,8 @@ const SLUG_PATTERN = '[a-z0-9]+(-[a-z0-9]+)*';
 function Crud({ title, path, columns }: { title: string; path: string; columns: Column[] }) {
   const blank = Object.fromEntries(columns.map((c) => [c.key, '']));
   const [items, setItems] = useState<Item[]>([]);
+  const fit = useFitRows(64, items.length > 0);
+  const paged = usePaged(items, fit.size);
   const [form, setForm] = useState<Record<string, string>>(blank);
   const [editing, setEditing] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -107,7 +110,7 @@ function Crud({ title, path, columns }: { title: string; path: string; columns: 
           )}
         </div>
       </form>
-      <div className="card table-wrap">
+      <div className="card table-wrap" ref={fit.ref}>
         <table>
           <thead>
             <tr>
@@ -121,7 +124,7 @@ function Crud({ title, path, columns }: { title: string; path: string; columns: 
             </tr>
           </thead>
           <tbody>
-            {items.map((item) => (
+            {paged.rows.map((item) => (
               <tr key={item.id}>
                 {columns.map((c) => (
                   <td key={c.key}>{String(item[c.key] ?? '')}</td>
@@ -140,6 +143,7 @@ function Crud({ title, path, columns }: { title: string; path: string; columns: 
           </tbody>
         </table>
       </div>
+      <Pager page={paged.page} pages={paged.pages} total={paged.total} size={fit.size} onPage={paged.setPage} />
     </>
   );
 }

@@ -63,6 +63,11 @@ legend {
   padding: 20px 12px;
   background: var(--navy);
   color: #fff;
+  /* The menu stays in view; long pages scroll beside it. */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .sidebar .brand {
@@ -654,9 +659,37 @@ table.nested td {
 
 .pager {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.pager .pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pager .btn.current {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+.banner-thumb img {
+  display: block;
+  width: 180px;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.post-image img.banner-preview {
+  width: 480px;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
 }
 
 .sr-only {
@@ -667,6 +700,8 @@ table.nested td {
 @media (max-width: 760px) {
   .sidebar {
     max-width: none;
+    position: static;
+    height: auto;
   }
 
   .filters {

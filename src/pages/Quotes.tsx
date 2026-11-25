@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Pager, usePaged } from '../paging';
 import { api, baht, Quote, QuoteStatus, QUOTES_CHANGED, thaiDateTime } from '../api';
 
 const LABEL: Record<QuoteStatus, string> = {
@@ -26,6 +27,8 @@ const CAN_CANCEL: QuoteStatus[] = ['NEW', 'IN_PROGRESS', 'QUOTED', 'ORDERED'];
 const OPEN: QuoteStatus[] = ['NEW', 'IN_PROGRESS', 'QUOTED', 'ORDERED', 'SHIPPED'];
 
 type Filter = 'OPEN' | 'ALL' | QuoteStatus;
+
+const QUOTES_PER_PAGE = 5;
 
 export default function Quotes() {
   const [items, setItems] = useState<Quote[] | null>(null);
@@ -75,6 +78,8 @@ export default function Quotes() {
   const shown = (items ?? []).filter((q) =>
     filter === 'ALL' ? true : filter === 'OPEN' ? OPEN.includes(q.status) : q.status === filter,
   );
+  // Each request is a tall card, so a fixed handful per page keeps the page short.
+  const paged = usePaged(shown, QUOTES_PER_PAGE);
   const filters: Array<[Filter, string]> = [
     ['OPEN', 'ยังไม่ปิด'],
     ...ORDER.map((s): [Filter, string] => [s, LABEL[s]]),
@@ -102,7 +107,10 @@ export default function Quotes() {
               type="button"
               className={`chip${filter === f ? ' active' : ''}`}
               aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                paged.setPage(1);
+              }}
             >
               {label} ({count(f)})
             </button>
@@ -114,7 +122,7 @@ export default function Quotes() {
           {items.length === 0 ? 'ยังไม่มีใบขอราคา' : 'ไม่มีใบขอราคาในสถานะนี้'}
         </div>
       )}
-      {shown.map((quote) => {
+      {paged.rows.map((quote) => {
         const next = NEXT[quote.status];
         const note = notes[quote.id] ?? quote.staffNote ?? '';
         const noteDirty = note.trim() !== (quote.staffNote ?? '');
@@ -239,6 +247,16 @@ export default function Quotes() {
           </section>
         );
       })}
+      <Pager
+        page={paged.page}
+        pages={paged.pages}
+        total={paged.total}
+        size={QUOTES_PER_PAGE}
+        onPage={(p) => {
+          paged.setPage(p);
+          window.scrollTo({ top: 0 });
+        }}
+      />
     </>
   );
 }

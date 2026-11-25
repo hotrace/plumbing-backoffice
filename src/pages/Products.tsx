@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Pager, useFitRows } from '../paging';
 import { api, baht, Category, Page, ProductRow, ProductStatus, STATUS_LABEL } from '../api';
-
-const PAGE_SIZE = 50;
 
 export function StatusBadge({ status }: { status: ProductStatus }) {
   return <span className={`badge ${status.toLowerCase()}`}>{STATUS_LABEL[status]}</span>;
@@ -17,6 +16,8 @@ export default function Products() {
   const [data, setData] = useState<Page<ProductRow> | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState('');
+  const fit = useFitRows(68, !!data?.items.length);
+  const pageSize = fit.size;
 
   useEffect(() => {
     api<Category[]>('/admin/categories').then(setCategories).catch(() => {});
@@ -32,7 +33,7 @@ export default function Products() {
   }, [q]);
 
   useEffect(() => {
-    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (search) params.set('q', search);
     if (categoryId) params.set('categoryId', categoryId);
     if (status) params.set('status', status);
@@ -48,9 +49,13 @@ export default function Products() {
     return () => {
       stale = true;
     };
-  }, [search, categoryId, status, page]);
+  }, [search, categoryId, status, page, pageSize]);
 
-  const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const pages = data ? Math.max(1, Math.ceil(data.total / pageSize)) : 1;
+  // A bigger window holds more rows, so the last page can move up.
+  useEffect(() => {
+    if (data && page > pages) setPage(pages);
+  }, [data, page, pages]);
   const price = (r: ProductRow) =>
     r.priceFrom == null
       ? '–'
@@ -108,7 +113,7 @@ export default function Products() {
         </div>
       )}
 
-      <div className="card table-wrap">
+      <div className="card table-wrap" ref={fit.ref}>
         <table>
           <thead>
             <tr>
@@ -153,19 +158,7 @@ export default function Products() {
         </table>
       </div>
 
-      {pages > 1 && (
-        <div className="pager">
-          <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            ก่อนหน้า
-          </button>
-          <span>
-            หน้า {page} / {pages}
-          </span>
-          <button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-            ถัดไป
-          </button>
-        </div>
-      )}
+      <Pager page={page} pages={pages} total={data?.total ?? 0} size={pageSize} onPage={setPage} />
     </>
   );
 }
