@@ -6,6 +6,7 @@ const TITLE = document.title;
 
 interface Summary {
   newCount: number;
+  pendingPayments: number;
   latestId: number;
   latestCustomer: string | null;
 }
@@ -45,6 +46,8 @@ function chime() {
  */
 export function useQuoteAlerts() {
   const [newCount, setNewCount] = useState(0);
+  // Slips waiting for staff to check.
+  const [pendingPayments, setPendingPayments] = useState(0);
   const [alert, setAlert] = useState<QuoteAlert | null>(null);
   const lastSeen = useRef<number | null>(null);
 
@@ -55,6 +58,7 @@ export function useQuoteAlerts() {
         const s = await api<Summary>('/admin/quote-requests/summary');
         if (stopped) return;
         setNewCount(s.newCount);
+        setPendingPayments(s.pendingPayments);
         if (lastSeen.current !== null && s.latestId > lastSeen.current) {
           const arrived = s.latestId - lastSeen.current;
           setAlert((a) => ({
@@ -91,5 +95,5 @@ export function useQuoteAlerts() {
     document.title = newCount > 0 ? `(${newCount}) ${TITLE}` : TITLE;
   }, [newCount]);
 
-  return { newCount, alert, dismiss: () => setAlert(null) };
+  return { newCount, pendingPayments, alert, dismiss: () => setAlert(null) };
 }

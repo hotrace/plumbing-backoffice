@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pager, usePaged } from '../paging';
-import { api, baht, Quote, QuoteStatus, QUOTES_CHANGED, thaiDateTime } from '../api';
+import { Link } from 'react-router-dom';
+import { api, baht, PAYMENT_LABEL, Quote, QuoteStatus, QUOTES_CHANGED, thaiDateTime } from '../api';
 
 const LABEL: Record<QuoteStatus, string> = {
   NEW: 'ใหม่',
@@ -190,6 +191,22 @@ export default function Quotes() {
                 <span className="strong">ข้อความจากลูกค้า:</span> {quote.note}
               </p>
             )}
+            <p>
+              <span className="strong">การชำระเงิน:</span>{' '}
+              {quote.payAmount != null
+                ? `ยอดที่ต้องโอน ${baht(quote.payAmount)} บาท (รวม VAT)`
+                : 'ยังไม่กำหนดยอด (มีสินค้าที่ต้องเสนอราคา)'}
+              {quote.payments.length === 0 && ' · ยังไม่แจ้งโอน'}
+              {quote.payments.map((p) => (
+                <span key={p.id}>
+                  {' · '}
+                  <Link className="link" to="/payments">
+                    แจ้งโอน {baht(p.amount)} บาท
+                  </Link>{' '}
+                  <span className={`badge pay-${p.status.toLowerCase()}`}>{PAYMENT_LABEL[p.status]}</span>
+                </span>
+              ))}
+            </p>
             <div className="table-wrap">
               <table>
                 <thead>

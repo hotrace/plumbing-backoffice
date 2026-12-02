@@ -600,6 +600,65 @@ input[type='file'] {
   color: #3c4654;
 }
 
+.badge.pay-pending {
+  background: #fff1d6;
+  color: #7a4300;
+}
+
+.badge.pay-approved {
+  background: #ddf1e5;
+  color: #14613a;
+}
+
+.badge.pay-rejected {
+  background: #fdeceb;
+  color: #8a1f17;
+}
+
+/* Slip on the left, facts and decision on the right; stacks on narrow screens. */
+.slip-review {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.slip-image {
+  flex: 0 1 340px;
+  min-width: 0;
+}
+
+.slip-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.slip-facts {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slip-facts dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.slip-facts dt {
+  color: var(--muted, #5b6675);
+}
+
+.slip-facts dd {
+  margin: 0;
+}
+
 .note-row {
   display: flex;
   flex-wrap: wrap;

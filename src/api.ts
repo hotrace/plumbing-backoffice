@@ -157,8 +157,11 @@ export interface Quote {
   note: string | null;
   status: QuoteStatus;
   staffNote: string | null;
+  /** Amount to transfer, VAT included, fixed when the request was sent; null when an item had no price. */
+  payAmount: number | null;
   createdAt: string;
   updatedAt: string;
+  payments: Array<{ id: number; amount: number; paidAt: string; status: PaymentStatus }>;
   items: Array<{
     id: number;
     quantity: number;
@@ -171,6 +174,37 @@ export interface Quote {
       product: { nameTh: string; unit: string };
     };
   }>;
+}
+export type PaymentStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
+  PENDING: 'รอตรวจสอบ',
+  APPROVED: 'อนุมัติแล้ว',
+  REJECTED: 'ไม่อนุมัติ',
+};
+export interface BankAccount {
+  id: number;
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  branch: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  _count: { payments: number };
+}
+/** A transfer a customer reported by sending a slip. */
+export interface Payment {
+  id: number;
+  quoteId: number;
+  /** The receiving account as it read when the slip was sent. */
+  bankLabel: string;
+  amount: number;
+  paidAt: string;
+  status: PaymentStatus;
+  rejectReason: string | null;
+  reviewedBy: { name: string } | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  quote: { id: number; customerName: string; phone: string; payAmount: number | null; status: QuoteStatus };
 }
 export interface Page<T> {
   total: number;
@@ -221,7 +255,25 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   return data as T;
 }
 
-export const baht = (n: number | null | undefined) =>
+/** Loads a staff-only file (a payment slip) and returns an address an <img> can show. Revoke it when done. */
+export async function apiFile(path: string): Promise<string> {
+  const token = getToken();
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบว่า backend เปิดอยู่');
+  }
+  if (res.status === 401) {
+    setToken(null);
+    onUnauthorized();
+    throw new Error('หมดเวลาเข้าใช้งาน กรุณาเข้าสู่ระบบใหม่');
+  }
+  if (!res.ok) throw new Error(res.status === 404 ? 'ไม่พบไฟล์สลิป' : `เกิดข้อผิดพลาด (${res.status})`);
+  return URL.createObjectURL(await res.blob());
+}
+
+export const baht =(n: number | null | undefined) =>
   n == null ? '–' : n.toLocaleString('th-TH', { maximumFractionDigits: 2 });
 
 export const thaiDate = (iso: string) =>

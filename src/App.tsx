@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { api, getToken, setToken, setUnauthorizedHandler, User } from './api';
+import BankAccounts from './pages/BankAccounts';
 import Banners from './pages/Banners';
+import Payments from './pages/Payments';
 import Customers from './pages/Customers';
 import Login from './pages/Login';
 import Posts from './pages/Posts';
@@ -17,6 +19,8 @@ const MENU = [
   { to: '/price-lists', label: 'ใบราคา' },
   { to: '/categories', label: 'หมวดหมู่' },
   { to: '/quotes', label: 'ใบขอราคาจากลูกค้า' },
+  { to: '/payments', label: 'ประวัติการโอนเงิน' },
+  { to: '/bank-accounts', label: 'บัญชีธนาคาร' },
   { to: '/customers', label: 'สมาชิก' },
   { to: '/posts', label: 'ข่าวสารและโปรโมชั่น' },
   { to: '/banners', label: 'แบนเนอร์หน้าแรก' },
@@ -25,7 +29,7 @@ const MENU = [
 /** Everything behind the login. Mounted only for signed-in staff so the quote check can run. */
 function Shell({ user, logout }: { user: User; logout: () => void }) {
   const navigate = useNavigate();
-  const { newCount, alert, dismiss } = useQuoteAlerts();
+  const { newCount, pendingPayments, alert, dismiss } = useQuoteAlerts();
 
   return (
     <div className="shell">
@@ -39,6 +43,11 @@ function Shell({ user, logout }: { user: User; logout: () => void }) {
             {m.to === '/quotes' && newCount > 0 && (
               <span className="count" aria-label={`ใหม่ ${newCount} รายการ`}>
                 {newCount}
+              </span>
+            )}
+            {m.to === '/payments' && pendingPayments > 0 && (
+              <span className="count" aria-label={`รอตรวจสอบ ${pendingPayments} รายการ`}>
+                {pendingPayments}
               </span>
             )}
           </NavLink>
@@ -85,6 +94,8 @@ function Shell({ user, logout }: { user: User; logout: () => void }) {
           <Route path="/price-lists" element={<PriceLists />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/quotes" element={<Quotes />} />
+          <Route path="/payments" element={<Payments />} />
+          <Route path="/bank-accounts" element={<BankAccounts />} />
           <Route path="/customers" element={<Customers />} />
           <Route path="/posts" element={<Posts />} />
           <Route path="/banners" element={<Banners />} />
